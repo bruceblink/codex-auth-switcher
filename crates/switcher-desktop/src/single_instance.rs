@@ -92,16 +92,15 @@ fn acquire_at(path: &Path) -> Result<InstanceLock, AcquireError> {
 }
 
 fn is_lock_occupied(error: &io::Error) -> bool {
-    if error.kind() == io::ErrorKind::WouldBlock {
-        return true;
-    }
     #[cfg(windows)]
     {
-        error.raw_os_error() == Some(windows_sys::Win32::Foundation::ERROR_LOCK_VIOLATION as i32)
+        error.kind() == io::ErrorKind::WouldBlock
+            || error.raw_os_error()
+                == Some(windows_sys::Win32::Foundation::ERROR_LOCK_VIOLATION as i32)
     }
     #[cfg(not(windows))]
     {
-        false
+        error.kind() == io::ErrorKind::WouldBlock
     }
 }
 
